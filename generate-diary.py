@@ -3,7 +3,7 @@
 Build one annual diary as a print-ready A4 booklet (A5 pages, 2-up, saddle-stitch).
 
 Usage:
-    python generate-diary.py <year> [--input input/Diaries]
+    python generate-diary.py <year> [--input input/Diaries] [--columns 1|2]
 
 Example:
     python generate-diary.py 2003
@@ -11,6 +11,9 @@ Example:
        ./output/diary-2003-a5.pdf       (reading copy, A5 pages in order)
        ./output/diary-2003-booklet.pdf  (A4 landscape, print double-sided
                                          see README note, fold & staple)
+
+With --columns 1 the days run in a single column (default is 2), and the output names
+get a "-1col" suffix so both layouts can be kept.
 
 Only files named exactly YYYY-MM.md (e.g. 2003-03.md) under the input dir are used.
 Other names (e.g. "TODO 2002-06.md", "2009 Ethiopia.md") are ignored, and the script
@@ -71,6 +74,7 @@ def main():
     ap.add_argument("--input", default="input/Diaries")
     ap.add_argument("--font", default="Faculty Glyphic")
     ap.add_argument("--size", default="10pt", help="extarticle sizes: 8,9,10,11,12,14pt")
+    ap.add_argument("--columns", type=int, choices=[1, 2], default=2, help="columns of days per page")
     args = ap.parse_args()
 
     root = Path(args.input).expanduser().resolve()
@@ -79,18 +83,21 @@ def main():
 
     out_dir = Path("output")
     out_dir.mkdir(exist_ok=True)
-    stem = f"diary-{args.year}"
+    stem = f"diary-{args.year}" + ("-1col" if args.columns == 1 else "")
     out_md, a5, booklet = (out_dir / f"{stem}.md", out_dir / f"{stem}-a5.pdf",
                            out_dir / f"{stem}-booklet.pdf")
 
     parts = [f"\\thispagestyle{{empty}}\n\n\\vspace*{{\\fill}}\n\n"
              f"\\begin{{center}}{{\\fontsize{{40}}{{48}}\\selectfont {args.year}}}\\\\[1em]"
              f"{{\\Large Diary}}\\end{{center}}\n\n\\vspace*{{\\fill}}\n\n\\newpage\n"]
+    start, stop = "", ""
+    if args.columns == 2:
+        start, stop = "`\\startcols`{=latex}\n\n", "\n\n`\\stopcols`{=latex}"
     for f in files:
-        # month title spans the page; the days flow in 2 columns beneath it
-        parts.append(f"\n# {title_for(f, args.year)}\n\n`\\startcols`{{=latex}}\n\n"
+        # month title spans the page; the days flow beneath it
+        parts.append(f"\n# {title_for(f, args.year)}\n\n{start}"
                      + clean(f.read_text(encoding="utf-8"))
-                     + "\n\n`\\stopcols`{=latex}\n")
+                     + f"{stop}\n")
     out_md.write_text("\n".join(parts), encoding="utf-8")
 
     # day headings are "##" -> demote via titlesec config in header (section=#, subsection=##)
