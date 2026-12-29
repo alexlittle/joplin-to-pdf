@@ -1,0 +1,16 @@
+% Extra header for generate-single.py, loaded after diary-header.tex
+
+% keeps short tables with their headings; used by single-filter.lua
+\usepackage{needspace}
+
+% Arabic font and right-to-left support (the main font has no Arabic letters)
+\newfontfamily\arabicfont[Script=Arabic]{DejaVu Sans}
+\TeXXeTstate=1
+\newcommand{\textarabic}[1]{{\arabicfont\beginR #1\endR}}
+
+% keep both heading rules with the title across page breaks
+\titleformat{\section}{\titlerule[1.2pt]\vspace{4pt}\normalfont\Large\bfseries}{}{0pt}{}[{\vspace{4pt}\titlerule[1.2pt]}]
+
+% longer prose than the diaries: space the paragraphs, and don't pull lists up
+\setlist{before=\vspace{0pt}}
+\AtBeginDocument{\setlength{\parskip}{4pt}}
