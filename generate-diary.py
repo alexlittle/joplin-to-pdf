@@ -7,9 +7,9 @@ Usage:
 
 Example:
     python generate-diary.py 2003
-    -> ./output/diary-2003.md
-       ./output/diary-2003-a5.pdf       (reading copy, A5 pages in order)
-       ./output/diary-2003-booklet.pdf  (A4 landscape, print double-sided
+    -> ./output/2003-diary.md
+       ./output/2003-diary-a5.pdf       (reading copy, A5 pages in order)
+       ./output/2003-diary-booklet.pdf  (A4 landscape, print double-sided
                                          see README note, fold & staple)
 
 With --columns 1 the days run in a single column (default is 2), and the output names
@@ -83,7 +83,7 @@ def main():
 
     out_dir = Path("output")
     out_dir.mkdir(exist_ok=True)
-    stem = f"diary-{args.year}" + ("-1col" if args.columns == 1 else "")
+    stem = f"{args.year}-diary" + ("-1col" if args.columns == 1 else "")
     out_md, a5, booklet = (out_dir / f"{stem}.md", out_dir / f"{stem}-a5.pdf",
                            out_dir / f"{stem}-booklet.pdf")
 
@@ -140,8 +140,6 @@ def print_sequence(booklet: Path):
     print( "  2. Put the printed stack back in the tray, blank side to be printed")
     print(f"  3. Print backs (even pages):   {fmt(even)}")
     print(f"     If the sheets come out in the wrong order, use: {fmt(even[::-1])}")
-    print( "  4. Fold the stack in half and staple the spine.")
-    print( "  Tip: test with sheet 1 first (pages 1 then 2) to check back-side orientation.")
 
 
 if __name__ == "__main__":
